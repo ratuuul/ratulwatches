@@ -123,13 +123,23 @@ The publish script auto-detects the vault at `../mediaDB` (override with `VAULT_
 
 3. Pick your subdomain (the default in `publish.sh` is `reel-the-vault.surge.sh` — change it or export `SURGE_DOMAIN`). The first publish claims it.
 
-### Every time
+### Every time (two-step)
 
 ```bash
-bash scripts/publish.sh          # or: npm run publish
+# 1. Push vault changes
+git -C ~/Documents/mediaDB add -A && git commit -m "new movies" && git push
+
+# 2. Publish site
+cd ~/Documents/web && bash scripts/publish.sh
 ```
 
-Workflow: edit notes in Obsidian (opens `~/Documents/mediaDB`), commit & push the vault repo, then from `~/Documents/web` run `bash scripts/publish.sh` — it syncs the vault, builds, commits/pushes the site, and deploys to Surge.
+### Every time (one mega command)
+
+```bash
+cd ~/Documents/web && bash scripts/push-all.sh "optional commit message"
+```
+
+Does both: commits & pushes `mediaDB` (if there are changes), then runs `publish.sh` (syncs, builds, pushes `ratulwatches`, deploys to Surge). Skips vault commit if nothing changed.
 
 ### New PC (one command)
 
@@ -156,6 +166,7 @@ The script runs with `set -euo pipefail`:
 | `SURGE_TOKEN` | unset | token auth instead of `~/.netrc` |
 | `SKIP_PUSH=1` | `0` | skip git commit/push (local dry run) |
 | `SKIP_PUBLISH=1` | `0` | skip Surge publish |
+| `SKIP_SURGE=1` | `0` | skip Surge (for `push-all.sh`) |
 | `SURGE_BIN` | `surge` on PATH | override Surge CLI path |
 
 Local dry run (no git repo or Surge account required):
