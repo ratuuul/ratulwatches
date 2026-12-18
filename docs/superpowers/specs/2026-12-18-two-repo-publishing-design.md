@@ -121,7 +121,7 @@ site, and deploys to Surge. Pull new vault commits first with
 
 - Two repos; vault private, site public (follows `plan.md`).
 - Manual publish, no CI.
-- Default domain `reel-the-vault.surge.sh`.
+- Default domain `ratulwatches.surge.sh`.
 - Move `web` out of the vault folder.
 
 ### Rollback

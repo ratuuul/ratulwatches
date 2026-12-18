@@ -121,7 +121,7 @@ The publish script auto-detects the vault at `../mediaDB` (override with `VAULT_
 
    Alternatively create a token and export it: `surge tokens add --domain <domain>` then `export SURGE_TOKEN=...`.
 
-3. Pick your subdomain (the default in `publish.sh` is `reel-the-vault.surge.sh` — change it or export `SURGE_DOMAIN`). The first publish claims it.
+3. Pick your subdomain (the default in `publish.sh` is `ratulwatches.surge.sh` — change it or export `SURGE_DOMAIN`). The first publish claims it.
 
 ### Every time (two-step)
 
@@ -162,7 +162,7 @@ The script runs with `set -euo pipefail`:
 | Env var | Default | Purpose |
 |---|---|---|
 | `VAULT_DIR` | `../mediaDB` (sibling) | Obsidian vault root |
-| `SURGE_DOMAIN` | `reel-the-vault.surge.sh` | Surge domain to publish to |
+| `SURGE_DOMAIN` | `ratulwatches.surge.sh` | Surge domain to publish to |
 | `SURGE_TOKEN` | unset | token auth instead of `~/.netrc` |
 | `SKIP_PUSH=1` | `0` | skip git commit/push (local dry run) |
 | `SKIP_PUBLISH=1` | `0` | skip Surge publish |

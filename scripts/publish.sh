@@ -5,7 +5,7 @@
 #
 # Env knobs:
 #   VAULT_DIR      Obsidian vault root (default: parent of this repo)
-#   SURGE_DOMAIN   target domain (default: reel-the-vault.surge.sh)
+#   SURGE_DOMAIN   target domain (default: ratulwatches.surge.sh)
 #   SURGE_TOKEN    surge token; if unset, the ~/.netrc session from `surge login` is used
 #   SKIP_PUSH=1    skip git commit/push (allowed before the repo exists)
 #   SKIP_PUBLISH=1 skip the surge publish
@@ -22,7 +22,7 @@ else
   DEFAULT_VAULT_DIR="$(cd "$SITE_DIR/.." && pwd)"
 fi
 VAULT_DIR="${VAULT_DIR:-$DEFAULT_VAULT_DIR}"
-SURGE_DOMAIN="${SURGE_DOMAIN:-reel-the-vault.surge.sh}"
+SURGE_DOMAIN="${SURGE_DOMAIN:-ratulwatches.surge.sh}"
 SKIP_PUSH="${SKIP_PUSH:-0}"
 SKIP_PUBLISH="${SKIP_PUBLISH:-0}"
 

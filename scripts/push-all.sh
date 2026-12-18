@@ -6,7 +6,7 @@
 #
 # Env:
 #   VAULT_DIR      defaults to ../mediaDB (sibling of web/)
-#   SURGE_DOMAIN   defaults to reel-the-vault.surge.sh
+#   SURGE_DOMAIN   defaults to ratulwatches.surge.sh
 #   SKIP_SURGE=1   skip Surge deploy (still pushes ratulwatches)
 
 set -euo pipefail
@@ -56,7 +56,7 @@ step "Publish site (ratulwatches + Surge)"
 
 # Pass through env vars
 export VAULT_DIR
-export SURGE_DOMAIN="${SURGE_DOMAIN:-reel-the-vault.surge.sh}"
+export SURGE_DOMAIN="${SURGE_DOMAIN:-ratulwatches.surge.sh}"
 if [[ "${SKIP_SURGE:-0}" == "1" ]]; then
   export SKIP_PUBLISH=1
 fi
