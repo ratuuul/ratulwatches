@@ -1,0 +1,237 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import type { Credit } from '../components/CreditGrid.astro';
+import Tile from '../components/Tile.astro';
+import CastList from '../components/CastList.astro';
+import CreditGrid from '../components/CreditGrid.astro';
+import MetaPill from '../components/MetaPill.astro';
+import { formatMoney, formatRating } from '../lib/format';
+import { formatDate } from '../lib/dates';
+import type { MediaItem } from '../lib/types';
+
+interface Props {
+  item: MediaItem;
+  hasReview: boolean;
+  prev?: MediaItem;
+  next?: MediaItem;
+}
+const { item, hasReview, prev, next } = Astro.props;
+
+const typeLabel = item.type === 'movie' ? 'Film' : 'Series';
+
+const facts: Credit[] = [];
+const addFact = (label: string, value: string | null | undefined) => {
+  if (value) facts.push({ label, value });
+};
+if (item.directors.length) addFact('Directed by', item.directors.join(', '));
+if (item.writers.length) {
+  addFact(item.type === 'series' ? 'Created / written by' : 'Written by', item.writers.join(', '));
+}
+if (item.genres.length) addFact('Genre', item.genres.join(', '));
+addFact('Runtime', item.duration ? `${item.durationLabel}${item.type === 'series' ? ' / episode' : ''}` : null);
+addFact(item.type === 'series' ? 'TV rating' : 'Rated', item.ageRating);
+if (item.countries.length) addFact('Country', item.countries.join(', '));
+if (item.boxOffice) addFact('Box office', formatMoney(item.boxOffice.value));
+addFact(item.type === 'series' ? 'First aired' : 'Premiere', item.premieredLabel);
+addFact('Filed in vault', formatDate(new Date(item.addedAt), 'long'));
+
+const credits: Credit[] = [];
+if (item.writers.length) credits.push({ label: item.type === 'series' ? 'Created by' : 'Writer', value: item.writers.join(', ') });
+if (item.directors.length) credits.push({ label: 'Director', value: item.directors.join(', ') });
+if (item.countries.length) credits.push({ label: 'Country', value: item.countries.join(', ') });
+if (item.studios.length) credits.push({ label: 'Studio', value: item.studios.join(', ') });
+if (item.id) credits.push({ label: 'IMDb ID', value: item.id });
+
+const subParts = [
+  item.year.label,
+  typeLabel,
+  item.durationLabel,
+  item.ageRating,
+  item.countries[0],
+].filter(Boolean);
+---
+
+<BaseLayout title={item.title} description={item.plot} page="detail" image={item.poster}>
+  <article class="detail">
+    <div class="container">
+      <nav class="detail__crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="/catalog/">Archive</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>{typeLabel}</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">{item.title}</span>
+      </nav>
+    </div>
+
+    <div class="detail__grid container">
+      <aside class="detail__poster rise rise--1">
+        <Tile item={item} eager />
+      </aside>
+
+      <div class="detail__main">
+        <div class="detail__type rise rise--1">
+          <MetaPill tone="accent">{typeLabel}</MetaPill>
+          <MetaPill>{item.year.label}</MetaPill>
+          {item.personalRating > 0 && <MetaPill tone="lime">Your score {item.personalRating}/10</MetaPill>}
+        </div>
+        <h1 class="detail__title rise rise--1">{item.title}</h1>
+        <div class="detail__sub rise rise--2">
+          {subParts.map((part) => (
+            <span>{part}</span>
+          ))}
+        </div>
+
+        <div class="detail__rating-row rise rise--2">
+          <div class="detail__score">
+            <span>IMDb rating</span>
+            <b>{formatRating(item.onlineRating)}<i>/ 10</i></b>
+          </div>
+          <div class="detail__score">
+            <span>Personal score</span>
+            <b>{item.personalRating > 0 ? `${item.personalRating} / 10` : 'Unrated'}</b>
+          </div>
+          {item.watched && (
+            <div class="detail__score">
+              <span>Status</span>
+              <b class="detail__watched">Seen</b>
+            </div>
+          )}
+        </div>
+
+        {item.plot && <p class="detail__plot rise rise--3">{item.plot}</p>}
+
+        {facts.length > 0 && (
+          <dl class="detail__facts rise rise--3">
+            {facts.map((fact) => (
+              <div class="fact">
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div class="detail__actions rise rise--4">
+          {item.imdbUrl && (
+            <a class="btn btn--ghost" href={item.imdbUrl} target="_blank" rel="noopener noreferrer">
+              <span>View on IMDb</span><span class="btn__arrow" aria-hidden="true">↗</span>
+            </a>
+          )}
+          <a class="link-arrow" href="/catalog/">Back to the archive</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="detail__section detail__notes container" aria-labelledby="notes-title">
+      <div class="detail__notes-layout" data-note-layout>
+        <aside class="detail__notes-rail">
+          <header class="detail__section-head">
+            <p class="eyebrow">Field notes</p>
+            <h2 id="notes-title">From the <em>notebook.</em></h2>
+          </header>
+          <div class="note-rail" data-note-rail hidden>
+            <p class="note-rail__tag">Personal note</p>
+            <p class="note-rail__meta" data-note-rail-meta></p>
+            <div class="note-rail__reading" data-note-progress hidden>
+              <div class="note-rail__reading-head">
+                <span class="note-rail__label">Read</span>
+                <span class="note-rail__pct" data-note-progress-pct>0%</span>
+              </div>
+              <div
+                class="note-rail__track"
+                role="progressbar"
+                aria-label="Reading progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                data-note-progress-track
+              >
+                <span class="note-rail__fill" data-note-progress-fill></span>
+              </div>
+            </div>
+            <a class="note-rail__resume" href="#note-body" data-note-resume hidden>
+              <span>Continue reading</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <nav class="note-rail__toc" data-note-toc aria-label="In this note" hidden>
+              <p class="note-rail__label">In this note</p>
+              <ul class="note-rail__list" data-note-toc-list></ul>
+            </nav>
+          </div>
+        </aside>
+        <div class="detail__notes-body">
+          {hasReview ? (
+            <div class="note-reader" data-note-reader>
+              <div class="note-reader__window" id="note-body" data-note-window>
+                <div class="prose" data-note-body><slot /></div>
+                <span class="note-reader__fade" aria-hidden="true"></span>
+              </div>
+              <button
+                class="note-reader__toggle"
+                type="button"
+                data-note-toggle
+                aria-expanded="false"
+                aria-controls="note-body"
+                hidden
+              >
+                <span data-note-toggle-label>Keep reading</span>
+                <span class="note-reader__meta" data-note-meta></span>
+                <svg class="note-reader__chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M2.5 5.25 7 9.75l4.5-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          ) : (
+            <div class="review-empty">
+              <b>No notes yet.</b>
+              <span>
+                This entry is still all facts and no feelings. A review hasn’t been written for this one
+                yet — only the facts are filed.
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <section class="detail__section container" aria-labelledby="credits-title">
+      <header class="detail__section-head">
+        <p class="eyebrow">Credits</p>
+        <h2 id="credits-title">Who made it.</h2>
+      </header>
+      <div class="cast-grid">
+        <div>
+          <h3>Cast</h3>
+          {item.actors.length > 0 ? <CastList people={item.actors} /> : <p class="review-empty">No cast listed.</p>}
+        </div>
+        <div>
+          <h3>Production</h3>
+          <CreditGrid credits={credits} />
+        </div>
+      </div>
+    </section>
+
+    <slot name="related" />
+
+    {(prev || next) && (
+      <nav class="detail__pager container" aria-label="More titles">
+        {prev ? (
+          <a class="pager-link" href={prev.href}>
+            <span>← Previous in the vault</span>
+            <strong>{prev.title}</strong>
+          </a>
+        ) : (
+          <span></span>
+        )}
+        {next && (
+          <a class="pager-link pager-link--next" href={next.href}>
+            <span>Next in the vault →</span>
+            <strong>{next.title}</strong>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>

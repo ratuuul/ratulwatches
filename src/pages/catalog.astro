@@ -1,0 +1,194 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PosterCard from '../components/PosterCard.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { allGenres, normalizeMedia, sortByRecent } from '../lib/media';
+import { pad } from '../lib/format';
+import type { MediaItem } from '../lib/types';
+
+const entries = await getCollection('media');
+const items: MediaItem[] = entries
+  .map((entry) => normalizeMedia(entry as never))
+  .sort(sortByRecent)
+  .map((item, index) => ({ ...item, index }));
+
+const genres = allGenres(items);
+const decades = [...new Set(items.map((item) => Math.floor((item.year.value ?? 0) / 10) * 10))]
+  .filter((decade) => decade > 0)
+  .sort((a, b) => b - a);
+const movieCount = items.filter((item) => item.type === 'movie').length;
+const seriesCount = items.filter((item) => item.type === 'series').length;
+const watchedCount = items.filter((item) => item.watched).length;
+---
+
+<BaseLayout
+  page="catalog"
+  title="The Archive"
+  description="Every film and series in the vault — search, filter by genre, type, decade, rating or watched status, and sort the whole archive."
+>
+  <section class="page-head container">
+    <p class="eyebrow page-head__eyebrow rise rise--1">
+      <span class="num">01</span> Index <span class="sep">/</span> Every title in the vault
+    </p>
+    <h1 class="page-head__title rise rise--2">The <em>Archive</em></h1>
+    <div class="page-head__row rise rise--3">
+      <p class="page-head__lede">
+        The whole database in one view — every film and series, every poster uncropped. Search, narrow it
+        down, sort it; the filters live in the URL so you can send someone the exact slice you mean.
+      </p>
+      <div class="page-head__stats">
+        <div class="stat"><b>{pad(movieCount)}</b><span>films</span></div>
+        <div class="stat"><b>{pad(seriesCount)}</b><span>series</span></div>
+        <div class="stat"><b>{pad(watchedCount)}</b><span>seen</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalog container" aria-label="Catalog">
+    <div class="filters" id="filters" role="search" aria-label="Filter and sort the archive">
+      <label class="filters__search">
+        <span class="u-sr-only">Search titles, genres, directors or cast</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"></circle>
+          <path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+        <input
+          id="catalog-search"
+          type="search"
+          placeholder="Search a title, genre, director…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd>/</kbd>
+      </label>
+
+      <div class="filters__genres">
+        <span class="filter-group__label" id="genre-label">Genre</span>
+        <div class="chips" role="group" aria-labelledby="genre-label">
+          <button type="button" class="chip is-active" data-filter="genre" data-value="all" aria-pressed="true">All genres</button>
+          {genres.map((genre) => (
+            <button type="button" class="chip" data-filter="genre" data-value={genre} aria-pressed="false">{genre}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="filters__row">
+        <div class="filter-group">
+          <span class="filter-group__label" id="type-label">Type</span>
+          <div class="seg" role="group" aria-labelledby="type-label">
+            <button type="button" class="seg__btn is-active" data-filter="type" data-value="all" aria-pressed="true">All</button>
+            <button type="button" class="seg__btn" data-filter="type" data-value="movie" aria-pressed="false">Films</button>
+            <button type="button" class="seg__btn" data-filter="type" data-value="series" aria-pressed="false">Series</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-group__label" id="watched-label">Status</span>
+          <div class="seg" role="group" aria-labelledby="watched-label">
+            <button type="button" class="seg__btn is-active" data-filter="watched" data-value="all" aria-pressed="true">Any</button>
+            <button type="button" class="seg__btn" data-filter="watched" data-value="unwatched" aria-pressed="false">Unseen</button>
+            <button type="button" class="seg__btn" data-filter="watched" data-value="watched" aria-pressed="false">Seen</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-group__label" for="catalog-decade">Decade</label>
+          <select class="select" id="catalog-decade">
+            <option value="all">Any year</option>
+            {decades.map((decade) => (
+              <option value={decade}>{decade}s</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="filter-group filter-group--rating">
+          <label class="filter-group__label" for="catalog-rating">Minimum IMDb</label>
+          <div class="range-wrap">
+            <input
+              class="range"
+              id="catalog-rating"
+              type="range"
+              min="0"
+              max="9.5"
+              step="0.5"
+              value="0"
+              aria-describedby="catalog-rating-out"
+            />
+            <output id="catalog-rating-out" for="catalog-rating">Any</output>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-group__label" for="catalog-sort">Sort by</label>
+          <select class="select" id="catalog-sort">
+            <option value="recent">Recently added</option>
+            <option value="rating">IMDb rating</option>
+            <option value="personal">Personal rating</option>
+            <option value="title">A → Z</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
+
+        <div class="filter-group filter-group--reset">
+          <button type="button" class="link-arrow" id="catalog-reset">
+            Reset <span aria-hidden="true">↺</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="catalog__bar">
+      <div class="catalog__status" aria-live="polite">
+        <span><b id="catalog-count">{pad(items.length)}</b> of {pad(items.length)} titles</span>
+        <span id="catalog-summary">Unfiltered · recently added first</span>
+      </div>
+      <div class="view-switch" role="group" aria-label="Archive view">
+        <button
+          type="button"
+          class="view-switch__btn"
+          data-catalog-view="wall"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"></rect>
+            <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"></rect>
+            <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"></rect>
+            <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"></rect>
+          </svg>
+          <span>Wall</span>
+        </button>
+        <button
+          type="button"
+          class="view-switch__btn"
+          data-catalog-view="index"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M5.5 4h8M5.5 8h8M5.5 12h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+            <circle cx="2.5" cy="4" r="1" fill="currentColor"></circle>
+            <circle cx="2.5" cy="8" r="1" fill="currentColor"></circle>
+            <circle cx="2.5" cy="12" r="1" fill="currentColor"></circle>
+          </svg>
+          <span>Index</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid" id="catalog-grid">
+      {items.map((item) => (
+        <PosterCard item={item} eager />
+      ))}
+    </div>
+
+    <EmptyState
+      id="catalog-empty"
+      hidden
+      title="Nothing <em>matches.</em>"
+      text="Loosen a filter, clear the search, or drop the minimum rating. The vault is small but it isn’t empty."
+    >
+      <button type="button" class="btn btn--ghost" id="empty-reset">Clear all filters</button>
+    </EmptyState>
+  </section>
+</BaseLayout>

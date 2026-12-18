@@ -1,0 +1,20 @@
+---
+interface Props {
+  id?: string;
+  title: string;
+  text: string;
+  actionLabel?: string;
+  actionHref?: string;
+  hidden?: boolean;
+}
+const { id, title, text, actionLabel, actionHref, hidden = false } = Astro.props;
+---
+
+<div class="empty" id={id} hidden={hidden} role="status">
+  <p class="empty__title" set:html={title}></p>
+  <p>{text}</p>
+  {actionLabel && actionHref && (
+    <a class="btn btn--ghost" href={actionHref}>{actionLabel}</a>
+  )}
+  <slot />
+</div>

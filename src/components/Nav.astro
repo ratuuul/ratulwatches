@@ -1,0 +1,113 @@
+---
+import { pad } from '../lib/format';
+
+interface Props {
+  count: number;
+}
+const { count } = Astro.props;
+---
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a href="/" class="brand" aria-label="What's Ratul watching? — home">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M9 7.2v9.6L16.8 12 9 7.2Z" fill="#ffffff"></path>
+        </svg>
+      </span>
+      <span class="brand__name">What's Ratul watching<span class="brand__q">?</span></span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary" data-nav-links>
+      <span class="nav__links-pill" aria-hidden="true" data-nav-pill></span>
+      <a href="/" data-nav="/">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3.5 10.8 12 3.6l8.5 7.2V20a.8.8 0 0 1-.8.8h-4.9v-6.1H9.2v6.1H4.3a.8.8 0 0 1-.8-.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+        </svg>
+        Home
+      </a>
+      <a href="/catalog/" data-nav="/catalog">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.4" y="3.4" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.6"></rect>
+          <rect x="13.6" y="3.4" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.6"></rect>
+          <rect x="3.4" y="13.6" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.6"></rect>
+          <rect x="13.6" y="13.6" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.6"></rect>
+        </svg>
+        Archive
+      </a>
+      <a href="/top-picks/" data-nav="/top-picks">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3.4 14.6 8.8l5.9.8-4.3 4.2 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.2 5.9-.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+        </svg>
+        Top Picks
+      </a>
+    </nav>
+
+    <div class="nav__right">
+      <button
+        class="nav__theme theme-toggle"
+        type="button"
+        data-theme-toggle
+        aria-label="Switch to light mode"
+        title="Switch theme"
+      >
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"></circle>
+          <path d="M12 2.6v2.2M12 19.2v2.2M4.35 4.35l1.55 1.55M18.1 18.1l1.55 1.55M2.6 12h2.2M19.2 12h2.2M4.35 19.65 5.9 18.1M18.1 5.9l1.55-1.55" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20.2 14.4A8.2 8.2 0 0 1 9.6 3.8a8.2 8.2 0 1 0 10.6 10.6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+      <button class="nav__search" type="button" data-search-open aria-label="Search the vault">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"></circle>
+          <path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+        <span>Search</span>
+        <kbd>/</kbd>
+      </button>
+      <button
+        class="nav__burger"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+        data-menu-toggle
+      >
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <nav class="mobile-menu__links" aria-label="Mobile">
+    <a href="/" data-nav="/" data-menu-link><em>Home</em> <span>01</span></a>
+    <a href="/catalog/" data-nav="/catalog" data-menu-link><em>Archive</em> <span>02</span></a>
+    <a href="/top-picks/" data-nav="/top-picks" data-menu-link><em>Top Picks</em> <span>03</span></a>
+  </nav>
+  <div class="mobile-menu__foot">
+    <span>{pad(count)} titles in the vault</span>
+    <button type="button" class="link-arrow" data-search-open data-menu-link>
+      Search the vault <span aria-hidden="true">→</span>
+    </button>
+    <button
+      type="button"
+      class="mobile-menu__theme theme-toggle"
+      data-theme-toggle
+      aria-label="Switch to light mode"
+    >
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"></circle>
+        <path d="M12 2.6v2.2M12 19.2v2.2M4.35 4.35l1.55 1.55M18.1 18.1l1.55 1.55M2.6 12h2.2M19.2 12h2.2M4.35 19.65 5.9 18.1M18.1 5.9l1.55-1.55" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M20.2 14.4A8.2 8.2 0 0 1 9.6 3.8a8.2 8.2 0 1 0 10.6 10.6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+      </svg>
+      <span class="label-to-light">Light mode</span>
+      <span class="label-to-dark">Dark mode</span>
+    </button>
+    <span>No algorithm. Just taste.</span>
+  </div>
+</div>

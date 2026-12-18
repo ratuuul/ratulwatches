@@ -1,0 +1,10 @@
+---
+interface Props {
+  tone?: 'default' | 'accent' | 'lime';
+  class?: string;
+}
+const { tone = 'default', class: className } = Astro.props;
+const toneClass = tone === 'accent' ? 'pill--accent' : tone === 'lime' ? 'pill--lime' : '';
+---
+
+<span class:list={['pill', toneClass, className]}><slot /></span>

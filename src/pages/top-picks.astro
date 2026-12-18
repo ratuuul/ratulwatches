@@ -1,0 +1,122 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Tile from '../components/Tile.astro';
+import RatingBadge from '../components/RatingBadge.astro';
+import { normalizeMedia, sortByRecent } from '../lib/media';
+import { pad } from '../lib/format';
+import type { MediaItem } from '../lib/types';
+import curated from '../data/curated.json';
+
+const entries = await getCollection('media');
+const items: MediaItem[] = entries
+  .map((entry) => normalizeMedia(entry as never))
+  .sort(sortByRecent)
+  .map((item, index) => ({ ...item, index }));
+const byId = new Map(items.map((item) => [item.id, item]));
+
+function fallbackItems(all: MediaItem[]): MediaItem[] {
+  const personal = all.filter((item) => item.personalRating >= 8);
+  const pool = personal.length
+    ? personal
+    : all.filter((item) => (item.onlineRating ?? 0) >= 8.5);
+  return (pool.length ? pool : all)
+    .slice()
+    .sort(
+      (a, b) =>
+        b.personalRating - a.personalRating || (b.onlineRating ?? 0) - (a.onlineRating ?? 0),
+    )
+    .slice(0, 5);
+}
+
+let shelves = curated.shelves
+  .map((shelf) => ({
+    ...shelf,
+    items: shelf.ids
+      .map((id) => byId.get(id))
+      .filter((item): item is MediaItem => Boolean(item)),
+  }))
+  .filter((shelf) => shelf.items.length > 0);
+
+if (shelves.length === 0) {
+  shelves = [
+    {
+      kicker: 'Shelf 01',
+      title: 'Top picks',
+      note: 'No curated shelf matched the vault, so this is the automatic fallback: personal rating first, then IMDb.',
+      items: fallbackItems(items),
+    },
+  ];
+}
+---
+
+<BaseLayout
+  page="top-picks"
+  title="Top Picks"
+  description="The short list — hand-curated shelves of the films and series most worth your evening."
+>
+  <section class="page-head container">
+    <p class="eyebrow page-head__eyebrow rise rise--1">
+      <span class="num">02</span> Top Picks <span class="sep">/</span> Hand-picked, human-judged
+    </p>
+    <h1 class="page-head__title rise rise--2">The <em>short list.</em></h1>
+    <div class="page-head__row rise rise--3">
+      <p class="page-head__lede">
+        “Must watch” is a human judgement, not a formula. These shelves are curated by hand in the vault and
+        kept here for the nights when deciding feels like too much work. Start at the top and work down.
+      </p>
+      <div class="page-head__stats">
+        <div class="stat"><b>{pad(shelves.length)}</b><span>shelves</span></div>
+        <div class="stat"><b>{pad(items.length)}</b><span>in the vault</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="picks container">
+    {shelves.map((shelf, shelfIndex) => (
+      <section class="pick-shelf" aria-labelledby={`shelf-title-${shelfIndex}`}>
+        <header class="pick-shelf__head">
+          <span class="eyebrow"><span class="num">{shelf.kicker}</span></span>
+          <h2 id={`shelf-title-${shelfIndex}`}>{shelf.title}</h2>
+          <p class="pick-shelf__note">{shelf.note}</p>
+        </header>
+
+        <ol class="pick-list">
+          {shelf.items.map((item) => (
+            <li>
+              <a
+                class="pick__link"
+                href={item.href}
+                aria-label={`${item.title} (${item.year.label})`}
+              >
+                <div class="pick__tile">
+                  <Tile item={item} />
+                </div>
+                <div class="pick__body">
+                  <h3 class="pick__title">{item.title}</h3>
+                  <p class="pick__meta">
+                    {item.year.label} · {item.type === 'movie' ? 'Film' : 'Series'} · {item.durationLabel}
+                    {item.ageRating && ` · ${item.ageRating}`}
+                    {item.watched && ' · Seen'}
+                  </p>
+                  <p class="pick__plot">{item.plot}</p>
+                  {item.genres.length > 0 && (
+                    <div class="chips pick__genres">
+                      {item.genres.slice(0, 3).map((genre) => (
+                        <span class="pill">{genre}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div class="pick__side">
+                  <RatingBadge value={item.onlineRating} />
+                  <span class="pick__arrow" aria-hidden="true">→</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

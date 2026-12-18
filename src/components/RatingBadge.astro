@@ -1,0 +1,17 @@
+---
+import { formatRating, ratingTone } from '../lib/format';
+
+interface Props {
+  value: number | null;
+  label?: string;
+  class?: string;
+}
+const { value, label = 'IMDb', class: className } = Astro.props;
+const tone = ratingTone(value);
+---
+
+<span
+  class:list={['rating', `rating--${tone}`, className]}
+  title={`${label} ${formatRating(value)} / 10`}
+  aria-label={`${label} rating ${formatRating(value)} out of 10`}
+>{formatRating(value)}</span>

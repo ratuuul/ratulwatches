@@ -1,0 +1,20 @@
+---
+import { pad } from '../lib/format';
+
+interface Props {
+  people: string[];
+  class?: string;
+}
+const { people, class: className } = Astro.props;
+---
+
+{people.length > 0 && (
+  <ol class:list={['cast-list', className]}>
+    {people.map((person, i) => (
+      <li>
+        <span class="num">{pad(i + 1)}</span>
+        <span class="name">{person}</span>
+      </li>
+    ))}
+  </ol>
+)}

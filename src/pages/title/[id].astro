@@ -1,0 +1,69 @@
+---
+import { getCollection, render } from 'astro:content';
+import DetailLayout from '../../layouts/DetailLayout.astro';
+import PosterCard from '../../components/PosterCard.astro';
+import { normalizeMedia, sortByRecent } from '../../lib/media';
+import type { MediaItem } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('media');
+  const items: MediaItem[] = entries
+    .map((entry) => normalizeMedia(entry as never))
+    .sort(sortByRecent)
+    .map((item, index) => ({ ...item, index }));
+
+  return items.map((item, i) => ({
+    params: { id: item.id },
+    props: {
+      item,
+      prev: items[i - 1] ?? null,
+      next: items[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  item: MediaItem;
+  prev: MediaItem | null;
+  next: MediaItem | null;
+}
+const { item, prev, next } = Astro.props;
+
+const entries = await getCollection('media');
+const entry = entries.find((candidate) => candidate.id === item.id);
+if (!entry) throw new Error(`Missing content entry for ${item.id}`);
+const { Content } = await render(entry);
+const hasReview = item.review.trim().length > 0;
+
+const all: MediaItem[] = entries
+  .map((candidate) => normalizeMedia(candidate as never))
+  .sort(sortByRecent)
+  .map((candidate, index) => ({ ...candidate, index }));
+
+const related = all
+  .filter((candidate) => candidate.id !== item.id)
+  .sort((a, b) => {
+    const sharedA = a.genres.filter((genre) => item.genres.includes(genre)).length;
+    const sharedB = b.genres.filter((genre) => item.genres.includes(genre)).length;
+    return sharedB - sharedA || (b.onlineRating ?? 0) - (a.onlineRating ?? 0);
+  })
+  .slice(0, 3);
+---
+
+<DetailLayout item={item} hasReview={hasReview} prev={prev ?? undefined} next={next ?? undefined}>
+  <Content />
+
+  {related.length > 0 && (
+    <section class="detail__related container" slot="related" aria-labelledby="related-title">
+      <header class="detail__section-head">
+        <p class="eyebrow">Next up</p>
+        <h2 id="related-title">More from the <em>vault</em></h2>
+      </header>
+      <div class="grid">
+        {related.map((candidate) => (
+          <PosterCard item={candidate} />
+        ))}
+      </div>
+    </section>
+  )}
+</DetailLayout>

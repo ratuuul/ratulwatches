@@ -1,0 +1,22 @@
+{
+  "shelves": [
+    {
+      "title": "The initiation",
+      "kicker": "Shelf 01",
+      "note": "Three titles that explain why this vault exists in the first place.",
+      "ids": ["tt0141842", "tt3032476", "tt0338013"]
+    },
+    {
+      "title": "One sitting",
+      "kicker": "Shelf 02",
+      "note": "Films for a night when you want to feel something and still be asleep by midnight.",
+      "ids": ["tt0338013", "tt0038650"]
+    },
+    {
+      "title": "Slow burn",
+      "kicker": "Shelf 03",
+      "note": "Long-form trouble. Pour something dark and leave your phone in the other room.",
+      "ids": ["tt0141842", "tt1856010", "tt3032476"]
+    }
+  ]
+}

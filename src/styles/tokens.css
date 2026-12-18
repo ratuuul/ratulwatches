@@ -1,0 +1,121 @@
+/* REEL — design tokens
+   Quiet, minimal archive. Cool graphite ink, cool paper, one Obsidian-purple signal.
+   Display: Bricolage Grotesque. Reading: Inter. No warm/orange tones, no glass.
+   Themes: dark (default) + cool light, switched via :root[data-theme]. */
+
+:root {
+  color-scheme: dark;
+
+  /* palette — cool neutrals + Obsidian purple */
+  --ink: #08090c;
+  --ink-soft: #0c0e12;
+  --surface: #101318;
+  --surface-2: #171b22;
+  --paper: #f2f4f8;
+  --paper-soft: #d3d9e3;
+  --paper-dim: #a2acbb;
+  --muted: #6f7a8a;
+
+  --accent: #8b5cf6;
+  --accent-hot: #a78bfa;
+  --accent-ink: #0c0618;
+  --lime: #8fe3c0;
+  --gold: #c3d0e6;
+
+  --line: rgba(235, 240, 248, 0.11);
+  --line-soft: rgba(235, 240, 248, 0.065);
+  --line-strong: rgba(235, 240, 248, 0.24);
+
+  /* surfaces, washes, elevation */
+  --glow: rgba(139, 92, 246, 0.16);
+  --wash-1: rgba(235, 240, 248, 0.04);
+  --wash-2: rgba(235, 240, 248, 0.07);
+  --wash-3: rgba(235, 240, 248, 0.09);
+  --panel-bg: #0d1015;
+  --backdrop: rgba(3, 5, 9, 0.8);
+  --menu-bg: #0a0b0e;
+  --scroll-thumb: rgba(235, 240, 248, 0.2);
+  --scroll-thumb-hover: rgba(235, 240, 248, 0.34);
+  --pill-accent-line: rgba(139, 92, 246, 0.45);
+  --pill-lime-line: rgba(143, 227, 192, 0.35);
+  --shadow-tile: 0 0 0 1px var(--line-soft), 0 22px 38px -26px rgba(0, 0, 0, 0.9);
+  --shadow-tile-hover: 0 0 0 1px var(--line-strong), 0 30px 46px -26px rgba(0, 0, 0, 0.95);
+  --shadow-feature: 0 0 0 1px var(--line-soft), 0 34px 54px -28px rgba(0, 0, 0, 0.95);
+  --shadow-detail: 0 0 0 1px var(--line-soft), 0 40px 66px -36px rgba(0, 0, 0, 0.95);
+  --shadow-panel: 0 40px 90px -30px rgba(0, 0, 0, 0.9);
+  --img-hover-brightness: 1.04;
+
+  /* type — one display grotesque, one reading sans */
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Inter Variable', sans-serif;
+  --font-mono: var(--font-sans);
+
+  /* metrics */
+  --gutter: clamp(1.25rem, 4vw, 3.25rem);
+  --max: 1240px;
+  --nav-h: 56px;
+  --nav-h-compact: 48px;
+  --nav-max: 680px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+
+  /* motion — short, soft, never in the way */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 0.16s;
+  --dur: 0.25s;
+
+  /* poster tile: portrait, matches the 380×562 source posters */
+  --tile-bg: #101318;
+  --tile-ratio: 380 / 562;
+
+  /* z-index scale */
+  --z-menu: 180;
+  --z-nav: 200;
+  --z-palette: 300;
+}
+
+/* ── light — cool paper, deep graphite ink, same purple signal ───────────── */
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --ink: #eef1f6;
+  --ink-soft: #e6eaf1;
+  --surface: #f7f8fb;
+  --surface-2: #e8ecf3;
+  --paper: #0b0e14;
+  --paper-soft: #242c38;
+  --paper-dim: #465162;
+  --muted: #5d6879;
+
+  --accent: #6d28d9;
+  --accent-hot: #5b21b6;
+  --accent-ink: #ffffff;
+  --lime: #11775a;
+  --gold: #3f4d63;
+
+  --line: rgba(11, 20, 40, 0.13);
+  --line-soft: rgba(11, 20, 40, 0.075);
+  --line-strong: rgba(11, 20, 40, 0.26);
+
+  --glow: rgba(109, 40, 217, 0.1);
+  --wash-1: rgba(11, 20, 40, 0.035);
+  --wash-2: rgba(11, 20, 40, 0.06);
+  --wash-3: rgba(11, 20, 40, 0.085);
+  --panel-bg: #f8f9fc;
+  --backdrop: rgba(24, 34, 54, 0.34);
+  --menu-bg: #eef1f6;
+  --scroll-thumb: rgba(11, 20, 40, 0.22);
+  --scroll-thumb-hover: rgba(11, 20, 40, 0.38);
+  --pill-accent-line: rgba(109, 40, 217, 0.42);
+  --pill-lime-line: rgba(17, 119, 90, 0.4);
+  --shadow-tile: 0 0 0 1px var(--line-soft), 0 20px 36px -24px rgba(20, 32, 60, 0.35);
+  --shadow-tile-hover: 0 0 0 1px var(--line-strong), 0 26px 42px -24px rgba(20, 32, 60, 0.42);
+  --shadow-feature: 0 0 0 1px var(--line-soft), 0 30px 50px -28px rgba(20, 32, 60, 0.38);
+  --shadow-detail: 0 0 0 1px var(--line-soft), 0 36px 60px -34px rgba(20, 32, 60, 0.4);
+  --shadow-panel: 0 34px 80px -30px rgba(20, 32, 60, 0.38);
+  --img-hover-brightness: 1;
+
+  --tile-bg: #e2e7ef;
+}

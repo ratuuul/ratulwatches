@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Tile from '../components/Tile.astro';
+import { normalizeMedia, sortByRecent } from '../lib/media';
+
+const entries = await getCollection('media');
+const items = entries
+  .map((entry) => normalizeMedia(entry as never))
+  .sort(sortByRecent)
+  .map((item, index) => ({ ...item, index }));
+---
+
+<BaseLayout page="404" title="Missing reel" description="This page isn’t in the vault. Head back to the archive.">
+  <section class="notfound container">
+    <div class="notfound__grid">
+      <div class="notfound__copy">
+        <p class="eyebrow rise rise--1"><span class="num">404</span> Missing reel <span class="sep">/</span> Not in the vault</p>
+        <h1 class="notfound__title rise rise--2">Missing <em>reel.</em></h1>
+        <p class="notfound__lede rise rise--3">
+          This frame came up empty — a wrong link, or a title that was never filed. No picture here,
+          but the rest of the vault is waiting.
+        </p>
+        <div class="notfound__actions rise rise--4">
+          <a class="btn btn--primary" href="/catalog/">Browse the archive <span class="btn__arrow" aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="/">Back home</a>
+          <a class="link-arrow" href="/top-picks/">Top picks</a>
+        </div>
+      </div>
+
+      <div class="notfound__projector rise rise--3" aria-hidden="true">
+        <div class="missing-reel">
+          <div class="missing-reel__frame">
+            <span class="missing-reel__corner missing-reel__corner--tl"></span>
+            <span class="missing-reel__corner missing-reel__corner--tr"></span>
+            <span class="missing-reel__corner missing-reel__corner--bl"></span>
+            <span class="missing-reel__corner missing-reel__corner--br"></span>
+            <span class="missing-reel__tag">Reel 404</span>
+            <span class="missing-reel__empty">No picture</span>
+            <span class="missing-reel__flicker"></span>
+          </div>
+          <div class="missing-reel__bar">
+            <span class="missing-reel__lamp"></span>
+            <span>No signal</span>
+            <span class="missing-reel__code">00:00:00:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {items.length > 0 && (
+    <section class="notfound__shelf container" aria-label="Titles in the vault">
+      <p class="notfound__shelf-title">Or one of these</p>
+      <div class="grid">
+        {items.map((item) => (
+          <a class="card__link" href={item.href} aria-label={`${item.title} (${item.year.label})`}>
+            <Tile item={item} />
+            <div class="card__meta">
+              <div class="card__head">
+                <h2 class="card__title">{item.title}</h2>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+import type { MediaItem } from '../lib/types';
+
+interface Props {
+  item: MediaItem;
+  eager?: boolean;
+  class?: string;
+}
+const { item, eager = false, class: className } = Astro.props;
+---
+
+<div class:list={['tile', `tile--${item.type}`, className]}>
+  {item.poster ? (
+    <img
+      class="tile__poster"
+      src={item.poster}
+      alt={`${item.title} poster`}
+      width="380"
+      height="562"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      draggable="false"
+      fetchpriority={eager ? 'high' : undefined}
+    />
+  ) : (
+    <div class="tile__missing" role="img" aria-label={`${item.title} — no poster`}>
+      <span>No poster</span>
+    </div>
+  )}
+</div>

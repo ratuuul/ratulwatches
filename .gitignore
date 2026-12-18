@@ -1,0 +1,19 @@
+# build / deps
+node_modules/
+.astro/
+
+# private vault staging (never commit notes)
+src/content/vault/
+src/data/plugin-config.json
+src/data/media-index.json
+
+# secrets
+.tmdb_key
+*.key
+.env
+.env.*
+
+# tooling noise
+.DS_Store
+npm-debug.log*
+.screenshots/

@@ -1,0 +1,54 @@
+---
+import type { MediaItem } from '../lib/types';
+import Tile from './Tile.astro';
+import RatingBadge from './RatingBadge.astro';
+
+interface Props {
+  item: MediaItem;
+  eager?: boolean;
+}
+const { item, eager = false } = Astro.props;
+const typeLabel = item.type === 'movie' ? 'film' : 'series';
+---
+
+<article
+  class="card"
+  data-card
+  data-id={item.id}
+  data-type={item.type}
+  data-genres={item.genres.map((genre) => genre.toLowerCase()).join('|')}
+  data-watched={String(item.watched)}
+  data-rating={item.onlineRating ?? 0}
+  data-personal={item.personalRating}
+  data-title={item.title.toLowerCase()}
+  data-search={item.searchText}
+  data-year={item.year.value ?? 0}
+  data-added={item.addedAt}
+>
+  <a
+    class="card__link"
+    href={item.href}
+    aria-label={`${item.title} (${item.year.label}) — ${typeLabel}`}
+  >
+    <Tile item={item} eager={eager} />
+    <div class="card__meta">
+      <div class="card__head">
+        <h3 class="card__title">{item.title}</h3>
+        <RatingBadge value={item.onlineRating} />
+      </div>
+      <div class="card__sub">
+        <span>{item.year.label}</span>
+        <span>{item.durationLabel}</span>
+        {item.ageRating && <span>{item.ageRating}</span>}
+        {item.watched && <span class="card__seen">Seen</span>}
+      </div>
+      {item.genres.length > 0 && (
+        <div class="card__genres">
+          {item.genres.map((genre) => (
+            <span>{genre}</span>
+          ))}
+        </div>
+      )}
+    </div>
+  </a>
+</article>

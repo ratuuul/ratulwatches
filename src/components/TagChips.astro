@@ -1,0 +1,16 @@
+---
+interface Props {
+  genres: string[];
+  tone?: 'default' | 'accent';
+  class?: string;
+}
+const { genres, tone = 'default', class: className } = Astro.props;
+---
+
+{genres.length > 0 && (
+  <div class:list={['chips', className]} aria-label="Genres">
+    {genres.map((genre) => (
+      <span class:list={['pill', tone === 'accent' && 'pill--accent']}>{genre}</span>
+    ))}
+  </div>
+)}

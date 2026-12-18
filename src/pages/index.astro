@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Tile from '../components/Tile.astro';
+import PosterCard from '../components/PosterCard.astro';
+import RatingBadge from '../components/RatingBadge.astro';
+import { normalizeMedia, sortByRecent } from '../lib/media';
+import { pad } from '../lib/format';
+import type { MediaItem } from '../lib/types';
+import curated from '../data/curated.json';
+
+const entries = await getCollection('media');
+const items: MediaItem[] = entries
+  .map((entry) => normalizeMedia(entry as never))
+  .sort(sortByRecent)
+  .map((item, index) => ({ ...item, index }));
+
+const movies = items.filter((item) => item.type === 'movie');
+const series = items.filter((item) => item.type === 'series');
+const watchedCount = items.filter((item) => item.watched).length;
+const recent = items.slice(0, 4);
+// Newest addition leads the hero deck; the next three peek out behind it.
+const latest = recent[0];
+const deckBehind = recent.slice(1);
+
+const byId = new Map(items.map((item) => [item.id, item]));
+const firstShelf = curated.shelves[0];
+const picks = firstShelf.ids
+  .map((id) => byId.get(id))
+  .filter((item): item is MediaItem => Boolean(item));
+
+const featureType = latest?.type === 'movie' ? 'Film' : 'Series';
+---
+
+<BaseLayout page="home">
+  <section class="hero">
+    <div class="hero__inner container">
+      <div class="hero__copy">
+        <p class="eyebrow hero__eyebrow rise rise--1">
+          <span class="num">Vol. 01</span> A private screening archive <span class="sep">/</span> {pad(items.length)} titles
+        </p>
+
+        <h1 class="hero__title rise rise--2">What's Ratul <em>watching?</em></h1>
+
+        <p class="hero__lede rise rise--3">
+          A hand-kept notebook of films and series, pulled straight from a private vault and pressed up for
+          the web.
+          <span>No algorithm, no endless scrolling — just the good stuff, kept close and written down.</span>
+        </p>
+
+        <div class="hero__actions rise rise--4">
+          <a class="btn btn--primary" href="/catalog/">
+            Browse the archive <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="link-arrow" href="/top-picks/">See the top picks</a>
+        </div>
+
+        <p class="hero__meta rise rise--4">
+          <span>{pad(movies.length)} films</span>
+          <span>{pad(series.length)} series</span>
+          <span>{pad(watchedCount)} seen</span>
+        </p>
+      </div>
+
+      {latest && (
+        <div class="hero__feature rise rise--3">
+          <div class="hero-deck" data-hero-deck>
+            <div class="hero-deck__stack">
+              {deckBehind.map((item, i) => (
+                <div
+                  class={`hero-deck__back hero-deck__back--${i + 1}`}
+                  data-hero-back
+                  data-id={item.id}
+                  aria-hidden="true"
+                >
+                  <Tile item={item} />
+                </div>
+              ))}
+              <a
+                class="hero-deck__top hero__feature-link"
+                href={latest.href}
+                aria-label={`${latest.title} — latest in the vault`}
+                data-hero-top
+                data-id={latest.id}
+              >
+                <Tile item={latest} eager />
+              </a>
+            </div>
+            <canvas class="hero-deck__fx" data-hero-deck-fx aria-hidden="true"></canvas>
+          </div>
+          <div class="hero__feature-cap">
+            <span class="hero__feature-kicker">Latest in the vault</span>
+            <span class="hero__feature-row">
+              <span class="hero__feature-title">{latest.title}</span>
+              <RatingBadge value={latest.onlineRating} />
+            </span>
+            <span class="hero__feature-sub">
+              {featureType} · {latest.year.label} · {latest.durationLabel}
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="home-section container" aria-labelledby="recent-title">
+    <header class="section-head">
+      <div>
+        <span class="eyebrow section-head__kicker">The archive</span>
+        <h2 class="section-head__title" id="recent-title">Recently <em>added</em></h2>
+      </div>
+      <div class="section-head__aside">
+        <p class="section-head__note">The newest entries in the notebook, poster and year up front.</p>
+        <a class="link-arrow" href="/catalog/">Browse the whole archive <span aria-hidden="true">→</span></a>
+      </div>
+    </header>
+    <div class="grid">
+      {recent.map((item) => (
+        <PosterCard item={item} eager />
+      ))}
+    </div>
+  </section>
+
+  {picks.length > 0 && (
+    <section class="home-section container" aria-labelledby="picks-title">
+      <header class="section-head">
+        <div>
+          <span class="eyebrow section-head__kicker">Curated by hand</span>
+          <h2 class="section-head__title" id="picks-title">The <em>short list</em></h2>
+        </div>
+        <div class="section-head__aside">
+          <p class="section-head__note">Not an algorithm — a few shelves for when someone asks what to watch and you want to sound sure.</p>
+          <a class="link-arrow" href="/top-picks/">See all shelves <span aria-hidden="true">→</span></a>
+        </div>
+      </header>
+      <div class="grid">
+        {picks.map((item) => (
+          <PosterCard item={item} />
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

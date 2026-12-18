@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-17T11:41:13.161Z",
+  "source": "Movie-Series.base",
+  "views": {
+    "movie": {
+      "name": "Movies",
+      "folder": "Movies",
+      "cardSize": 290,
+      "imageFit": "contain",
+      "imageAspectRatio": 1.5
+    },
+    "series": {
+      "name": "Series",
+      "folder": "Series",
+      "cardSize": 300,
+      "imageFit": "contain",
+      "imageAspectRatio": 1.45
+    }
+  }
+}

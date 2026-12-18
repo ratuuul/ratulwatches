@@ -1,0 +1,22 @@
+---
+export interface Credit {
+  label: string;
+  value: string;
+}
+interface Props {
+  credits: Credit[];
+  class?: string;
+}
+const { credits, class: className } = Astro.props;
+---
+
+{credits.length > 0 && (
+  <dl class:list={['credit-grid', className]}>
+    {credits.map((credit) => (
+      <div class="credit">
+        <dt>{credit.label}</dt>
+        <dd>{credit.value}</dd>
+      </div>
+    ))}
+  </dl>
+)}
