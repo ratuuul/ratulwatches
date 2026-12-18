@@ -131,6 +131,14 @@ bash scripts/publish.sh          # or: npm run publish
 
 Workflow: edit notes in Obsidian (opens `~/Documents/mediaDB`), commit & push the vault repo, then from `~/Documents/web` run `bash scripts/publish.sh` — it syncs the vault, builds, commits/pushes the site, and deploys to Surge.
 
+### New PC (one command)
+
+```bash
+bash scripts/setup-new-pc.sh
+```
+
+Clones both repos to `~/Documents`, installs dependencies, and verifies the build works. Set `BASE_DIR` to change the parent folder.
+
 The script runs with `set -euo pipefail`:
 
 1. **Preflight** — node/npm, vault folder, and (unless `SKIP_PUSH=1`) git repo + `origin` remote.
