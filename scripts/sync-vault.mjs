@@ -15,7 +15,10 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteDir = path.resolve(__dirname, '..');
-const vaultDir = path.resolve(process.env.VAULT_DIR ?? path.join(siteDir, '..'));
+
+// Default vault is sibling "mediaDB" (private repo); override with VAULT_DIR
+const defaultVaultDir = path.join(siteDir, '..', 'mediaDB');
+const vaultDir = path.resolve(process.env.VAULT_DIR ?? defaultVaultDir);
 
 const stagingDir = path.join(siteDir, 'src/content/vault');
 const dataDir = path.join(siteDir, 'src/data');

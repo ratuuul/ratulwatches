@@ -5,14 +5,14 @@
 #   bash scripts/init-repo.sh
 #
 # Env knobs:
-#   REPO_NAME=web        GitHub repo name (created under the logged-in gh account)
-#   VISIBILITY=public    public | private (public per plan: dist/ is the public site)
+#   REPO_NAME=ratulwatches   GitHub repo name (created under the logged-in gh account)
+#   VISIBILITY=public        public | private (public per plan: dist/ is the public site)
 set -euo pipefail
 
 SITE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SITE_DIR"
 
-REPO_NAME="${REPO_NAME:-web}"
+REPO_NAME="${REPO_NAME:-ratulwatches}"
 VISIBILITY="${VISIBILITY:-public}"
 
 die() { printf '\n✗ %s\n' "$1" >&2; exit 1; }

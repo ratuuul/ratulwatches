@@ -85,17 +85,31 @@ Curated shelves live in `src/data/curated.json` — `ids` are IMDb ids; empty or
 
 ---
 
-## Publishing
+## Two-repo setup
+
+This project uses two separate GitHub repos:
+
+- **`ratuuul/mediaDB`** (private) — the Obsidian vault with `Movies/`, `Series/`, `Movie-Series.base`, `Media DB/` images, and plugin config.
+- **`ratuuul/ratulwatches`** (public) — this Astro site.
+
+Clone both as siblings:
+
+```bash
+git clone git@github.com:ratuuul/mediaDB.git ~/Documents/mediaDB
+git clone git@github.com:ratuuul/ratulwatches.git ~/Documents/web
+```
+
+The publish script auto-detects the vault at `../mediaDB` (override with `VAULT_DIR`).
 
 ### One-time setup
 
-1. **Create the repo** (only once; not run automatically):
+1. **Create the site repo** (only once; not run automatically):
 
    ```bash
    bash scripts/init-repo.sh
    ```
 
-   It builds the site, runs `git init -b main`, refuses to stage private vault files or secrets, commits, and runs `gh repo create web --public --source=. --remote=origin --push`. Use `VISIBILITY=private` to make the repo private instead.
+   It builds the site, runs `git init -b main`, refuses to stage private vault files or secrets, commits, and runs `gh repo create ratulwatches --public --source=. --remote=origin --push`. Use `VISIBILITY=private` to make it private instead.
 
 2. **Log in to Surge** (needs a TTY) and verify the email link:
 
@@ -115,6 +129,8 @@ Curated shelves live in `src/data/curated.json` — `ids` are IMDb ids; empty or
 bash scripts/publish.sh          # or: npm run publish
 ```
 
+Workflow: edit notes in Obsidian (opens `~/Documents/mediaDB`), commit & push the vault repo, then from `~/Documents/web` run `bash scripts/publish.sh` — it syncs the vault, builds, commits/pushes the site, and deploys to Surge.
+
 The script runs with `set -euo pipefail`:
 
 1. **Preflight** — node/npm, vault folder, and (unless `SKIP_PUSH=1`) git repo + `origin` remote.
@@ -127,7 +143,7 @@ The script runs with `set -euo pipefail`:
 
 | Env var | Default | Purpose |
 |---|---|---|
-| `VAULT_DIR` | parent of repo | Obsidian vault root |
+| `VAULT_DIR` | `../mediaDB` (sibling) | Obsidian vault root |
 | `SURGE_DOMAIN` | `reel-the-vault.surge.sh` | Surge domain to publish to |
 | `SURGE_TOKEN` | unset | token auth instead of `~/.netrc` |
 | `SKIP_PUSH=1` | `0` | skip git commit/push (local dry run) |
@@ -157,25 +173,33 @@ SKIP_PUSH=1 SKIP_PUBLISH=1 bash scripts/publish.sh
 ## Project map
 
 ```
-scripts/
-  sync-vault.mjs      vault → staging + posters + manifest + config
-  publish.sh          one-command publish
-  init-repo.sh        one-time git + GitHub repo bootstrap
-  test-site.mjs       headless Chromium smoke + screenshot suite
-  test-responsive.mjs 28-viewport device matrix + breakpoint composition suite
-src/
-  content.config.ts   Astro glob loader
-  content/vault/      gitignored staging (+ _manifest.json)
-  data/               curated.json (committed), site.config.json (committed), plugin-config.json (ignored)
-  lib/                normalisers: media, poster, property-map, dates, years, yaml, frontmatter, format, types
-  layouts/            BaseLayout.astro, DetailLayout.astro
-  components/         Nav, Footer, SearchOverlay, Tile, PosterCard, RatingBadge, MetaPill,
-                      TagChips, CastList, CreditGrid, EmptyState
-  pages/              index, catalog, top-picks, title/[id], 404
-  scripts/            main.ts, nav.ts, palette.ts, catalog.ts, notes.ts, hero-deck.ts, index-data.ts
-  styles/             tokens.css, base.css, components.css, pages.css, global.css
-public/               favicon.svg, posters/ (committed)
-dist/                 committed build output
+~/Documents/
+  mediaDB/              ← private vault repo (Obsidian opens this)
+    Movies/             ← .md notes
+    Series/             ← .md notes
+    Media DB/images/    ← poster JPGs
+    Movie-Series.base   ← view geometry
+    .obsidian/          ← plugin config (includes API keys — repo is private)
+  web/                  ← public site repo (this repo)
+    scripts/
+      sync-vault.mjs    vault → staging + posters + manifest + config
+      publish.sh        one-command publish
+      init-repo.sh      one-time git + GitHub repo bootstrap
+      test-site.mjs     headless Chromium smoke + screenshot suite
+      test-responsive.mjs 28-viewport device matrix + breakpoint composition suite
+    src/
+      content.config.ts Astro glob loader
+      content/vault/    gitignored staging (+ _manifest.json)
+      data/             curated.json, site.config.json (committed), plugin-config.json (ignored)
+      lib/              normalisers: media, poster, property-map, dates, years, yaml, frontmatter, format, types
+      layouts/          BaseLayout.astro, DetailLayout.astro
+      components/       Nav, Footer, SearchOverlay, Tile, PosterCard, RatingBadge, MetaPill,
+                        TagChips, CastList, CreditGrid, EmptyState
+      pages/            index, catalog, top-picks, title/[id], 404
+      scripts/          main.ts, nav.ts, palette.ts, catalog.ts, notes.ts, hero-deck.ts, index-data.ts
+      styles/           tokens.css, base.css, components.css, pages.css, global.css
+    public/             favicon.svg, posters/ (committed)
+    dist/               committed build output
 ```
 
 `plan.md` is the original project spec (superseded in places by this quiet redesign — most notably `/watch` was removed and landscape tiles became portrait); `status.md` is the living milestone log.

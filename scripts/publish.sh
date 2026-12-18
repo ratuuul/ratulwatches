@@ -15,7 +15,13 @@ set -euo pipefail
 SITE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SITE_DIR"
 
-VAULT_DIR="${VAULT_DIR:-$(cd "$SITE_DIR/.." && pwd)}"
+# Default vault is sibling "mediaDB" (private repo); override with VAULT_DIR
+if [[ -d "$SITE_DIR/../mediaDB" ]]; then
+  DEFAULT_VAULT_DIR="$(cd "$SITE_DIR/../mediaDB" && pwd)"
+else
+  DEFAULT_VAULT_DIR="$(cd "$SITE_DIR/.." && pwd)"
+fi
+VAULT_DIR="${VAULT_DIR:-$DEFAULT_VAULT_DIR}"
 SURGE_DOMAIN="${SURGE_DOMAIN:-reel-the-vault.surge.sh}"
 SKIP_PUSH="${SKIP_PUSH:-0}"
 SKIP_PUBLISH="${SKIP_PUBLISH:-0}"
@@ -47,7 +53,7 @@ if [[ "$SKIP_PUSH" != "1" ]]; then
   git rev-parse --is-inside-work-tree >/dev/null 2>&1 \
     || die "This folder is not a git repo yet. Run scripts/init-repo.sh once (see README), or use SKIP_PUSH=1 for a local dry run."
   git remote get-url origin >/dev/null 2>&1 \
-    || die "No 'origin' remote. Create it once with: gh repo create web --public --source=. --remote=origin"
+    || die "No 'origin' remote. Create it once with: gh repo create ratulwatches --public --source=. --remote=origin"
   ok "git repo + origin remote"
 fi
 
